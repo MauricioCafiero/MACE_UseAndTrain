@@ -118,10 +118,13 @@ def place_pair(a, b0, gap_target):
     return b, min_gap(a, b), float(np.linalg.norm(a.mean(0) - b.mean(0)))
 
 
-def orca_inp(stem, q):
-    return ("! wB97M-V def2-TZVPD def2/J RIJCOSX TightSCF DEFGRID3\n"
-            "%maxcore 2000\n%pal nprocs 4 end\n"
-            f"*xyzfile {q} 1 {stem}.xyz\n")
+def orca_inp(stem, q, mult=1, nprocs=4, maxcore=2000, engrad=False):
+    """OMol25-level input. Defaults are the scans' settings; polar12 labelling
+    (polar12/make_label_inputs.py) passes mult, nprocs/maxcore and engrad=True."""
+    return ("! wB97M-V def2-TZVPD def2/J RIJCOSX TightSCF DEFGRID3"
+            + (" EnGrad" if engrad else "") + "\n"
+            f"%maxcore {maxcore}\n%pal nprocs {nprocs} end\n"
+            f"*xyzfile {q} {mult} {stem}.xyz\n")
 
 
 def main():

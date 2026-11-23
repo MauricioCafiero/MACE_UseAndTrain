@@ -6,11 +6,15 @@
 # first) come from make_scans.py. Each input uses %pal nprocs 4.
 # Launch detached (CLAUDE.md pattern); caffeinate dies with the script.
 set -u
-cd "$(dirname "$0")"
-caffeinate -w $$ &
+# Optional $1: a job directory with the same layout (orca/<stem>/, jobs.txt),
+# e.g. polar12/label. Default: this script's directory (the scans).
+# On another machine set ORCA (absolute path to the orca binary) and put its
+# MPI on PATH first; caffeinate is used only where it exists (macOS).
+cd "${1:-$(dirname "$0")}"
+command -v caffeinate > /dev/null && caffeinate -w $$ &
 
 export PATH="$HOME/opt/orca-6.1.1:$HOME/opt/openmpi-4.1.8/bin:$PATH"
-ORCA="$HOME/opt/orca-6.1.1/orca"
+ORCA="${ORCA:-$HOME/opt/orca-6.1.1/orca}"
 
 LOG=run_log.txt
 N=$(grep -c . jobs.txt)
